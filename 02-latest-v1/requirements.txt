@@ -1,0 +1,6 @@
+# 기존 ChangeMamba CUDA 환경에서 필요한 패키지를 확인하는 목록
+torch>=2.3
+torchvision
+numpy
+Pillow
+opencv-python-headless

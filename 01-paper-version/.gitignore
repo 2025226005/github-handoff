@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.zip
+/ckpoint/
+
+/data/
+/DATA/
+/results_gray/
+/checkpoints_gray/
