@@ -1,36 +1,173 @@
-# 최신버전1 · ChangeMamba 기반 영상 복원
+3줄요약 
+1. train.py의 147번째 줄에서 학습 데이터 경로를 지정한 뒤, 터미널에서 python train.py를 실행합니다. 현재 코드는 xBD 데이터 형식에 맞춰져 있습니다.
+2. colortrain.py의 63~64번째 줄에서 컬러 학습 데이터 경로를 지정한 뒤, 터미널에서 python colortrain.py를 실행합니다.
+3. 복원할 이미지를 input 폴더에 넣은 뒤, 터미널에서 python inference.py를 실행합니다.
 
-Linux 또는 WSL의 기존 CUDA 환경에서 실행합니다. 아래 예시는 저장소의 `changedetection/`을 포함하는 ChangeMamba 작업 트리와 해당 환경에 빌드된 selective-scan 확장을 사용합니다. `requirements.txt`는 이 소스가 직접 사용하는 패키지 목록입니다. 기존 ChangeMamba 커밋과 CUDA·PyTorch·확장 버전은 인수인계 시 별도로 기록하세요.
+----------------------------------------------------------
+파일 역할
+train.py	재해 후 영상에서 재해 전 건물 구조를 복원하는 흑백 모델 학습
+colortrain.py	흑백 복원 결과에 색을 입히는 컬러 모델 학습
+inference.py	흑백 복원과 컬러 복원을 연달아 실행하는 최종 추론
+inference_gray.py	흑백 복원 영상과 건물 마스크를 따로 확인하는 추론 코드
+model.py	흑백 복원 생성기의 네트워크 구조 정의
+dataset.py	흑백 학습용 폴더 경로 지정, 파일명 매칭, JSON 마스크 생성, 이미지 전처리
+----------------------------------------------------------
+학습 데이터 형식
+데이터 루트 아래에 post/, pre/, label/을 둡니다. 현재 코드는 post/A_destroyed.png, pre/A.png, label/A.json처럼 세 파일에서 같은 ID가 나오도록 맞춘 데이터를 사용합니다. 다른 데이터셋을 투입할 때는 이 구조에 맞게 정리하거나 흑백·컬러 데이터 로더의 매칭 규칙을 바꿔야 합니다.
 
-흑백 학습은 `train.py`, 컬러 학습은 `color_train.py`, 컬러 추론은 `inference.py`로 실행합니다. 데이터 로더와 모델은 `src/`에 있습니다.
+----------------------------------------------------------
 
-## 체크포인트 및 데이터
+코드 설명
+train.py
+54~56    학습 데이터 기본 경로
+76~110   ChangeMamba 코드 경로, YAML, 사전학습 가중치 설정
+112~130  학습 재개, 출력 경로, 에포크, 배치 크기, 학습률 설정
+1191~1221  흑백 best.pth 및 주기별 가중치 저장
 
-최신버전1의 체크포인트 4개와 최신버전2의 흑백 체크포인트 1개는 이 폴더의 `ckpoint/` 아래에 있습니다. GitHub에 올리거나 다른 환경에서 받을 때는 Git LFS를 사용합니다.
+colortrain.py
+64~66    컬러 학습 데이터 기본 경로
+72~102   흑백 체크포인트, 출력 경로, 학습 재개 설정
+104~122  에포크, 배치 크기, 크롭 크기, 학습률, 손실 가중치 설정
+1015~1075  비교 이미지 및 컬러 best.pth, latest.pth 저장
 
-| 저장소 기준 경로 | 크기 | 용도 |
-| --- | ---: | --- |
-| `ckpoint/runs_changemamba_guided/v1/best.pth` | 492.92 MiB | v1 흑백 복원 |
-| `ckpoint/runs_changemamba_guided/v2/best.pth` | 492.92 MiB | v2 흑백 복원과 컬러 추론·학습에 쓰는 교사 모델 |
-| `ckpoint/runs_newcolor_changemamba/best.pth` | 487.19 MiB | 컬러 복원 |
-| `ckpoint/old/runs_newcolor_smoke/v2/best.pth` | 487.19 MiB | 이전 컬러 실험 |
-| `ckpoint/old/runs_newcolor_smoke/v1/best.pth` | 183.53 MiB | 이전 컬러 실험 |
+inference.py
+75~105   컬러·흑백 체크포인트 경로
+107~119  기본 입력 폴더(input/), 결과 폴더, ChangeMamba 경로 설정
+125~153  실행 장치, 타일 크기, 겹침, 마스크 및 하위 폴더 옵션
+586~605  컬러·흑백 복원 영상, 마스크, 미리보기 저장
 
-학습 데이터는 `train3/pre`, `train3/post`, `train3/label` 구조이며, `label/`에는 건물 폴리곤 JSON이 필요합니다. 데이터 로더는 파일명에서 `destroyed_`와 `_destroyed`를 제거한 이름으로 세 파일을 연결합니다.
+inference_gray.py
+56~83    흑백 체크포인트, 입력 이미지, 출력 폴더 설정
+85~138   실행 장치, 타일 크기, 마스크, 추가 저장 옵션
+488~513  흑백 복원 영상, 마스크, 미리보기 저장
 
-## 추론
+model.py
+5~47     흑백 복원 생성기 구조
+49~64    잔차 블록 구조
 
-저장소 루트에서 경로를 환경에 맞게 지정하세요. `input/`은 입력 이미지 폴더입니다. 컬러 추론은 체크포인트가 기록한 흑백 교사 모델을 검증하므로 해당 파일을 사용합니다.
+dataset.py
+12~36    데이터 폴더 지정과 파일명 매칭
+38~50    JSON 라벨로 건물·비닐하우스 마스크 생성
+61~89    흑백 변환, 512×512 크롭, 정규화
+----------------------------------------------------------
+상세 설명
 
-```bash
-change=/path/to/ChangeMamba
-cfg="$change/changedetection/configs/vssm1/vssm_tiny_224_0229flex.yaml"
-python -m old.infer_changemamba_guided --changemamba-root "$change" --mamba-cfg "$cfg" \
-  --checkpoint ckpoint/runs_changemamba_guided/v1/best.pth --input input/
 
-python inference.py --changemamba-root "$change" --mamba-cfg "$cfg" \
-  --color-checkpoint ckpoint/runs_newcolor_changemamba/best.pth \
-  --gray-checkpoint ckpoint/runs_changemamba_guided/v2/best.pth --input input/
-```
+train.py — 흑백 복원 학습
+54, 55, 56
+흑백 학습 데이터 위치
 
-흑백 학습은 `train.py`에 `--data-root`, `--changemamba-root`, `--mamba-cfg`와 `--encoder-pretrained` 또는 `--bda-checkpoint`를 전달합니다. 컬러 학습은 `color_train.py`에 같은 데이터·환경 경로를 전달하고, 필요하면 `--gray-checkpoint`로 v2 파일 경로를 지정합니다. 컬러 코드의 기본 체크포인트 검색은 기존 학습 출력 경로를 먼저 확인한 뒤 이 폴더의 `ckpoint/`를 확인합니다.
+76~110
+ChangeMamba 코드 경로, YAML 설정, 사전학습 가중치
+
+112~130
+학습 재개 경로, 출력 폴더, 에포크, 배치 크기, 학습률
+
+142~168
+손실 함수 가중치와 AMP 설정
+
+524~549
+건물 마스크 예측과 흑백 복원 영상 합성
+
+1172~1189
+에포크별 비교 이미지 저장
+
+1191~1221
+최적 가중치 선택 기준과 체크포인트 저장
+
+
+colortrain.py — 컬러 복원 학습
+64, 65, 66
+컬러 학습 데이터 위치
+
+72~102
+흑백 체크포인트 경로, 출력 폴더, 학습 재개 설정
+
+104~122
+상세 학습 설정 — 에포크, 배치 크기, 크롭 크기, 학습률, 손실 가중치
+
+216~266
+재해 전·후 RGB 영상과 JSON 라벨 매칭
+
+533~545
+1단계 흑백 모델 불러오기 및 가중치 고정
+
+806~842
+흑백 복원 결과와 ChangeMamba 특징을 이용한 색상 예측
+
+889~929
+건물 영역의 색상 복원과 건물 밖 원본 색상 유지
+
+1015~1075
+비교 이미지 및 best.pth, latest.pth 저장
+
+
+inference.py — 최종 컬러 추론
+75~105
+컬러·흑백 체크포인트 경로
+
+107~117
+기본 입력 폴더(input/)와 결과 저장 폴더
+
+135~153
+타일 크기, 겹침, 마스크 임계값, 하위 폴더 탐색 설정
+
+244~308
+컬러 학습에 사용한 흑백 체크포인트 확인
+
+469~569
+타일별 흑백 복원, 색상 예측, 전체 영상 합성
+
+586~605
+컬러·흑백 복원 영상, 마스크, 미리보기 저장
+
+704~706
+입력과 출력 파일 목록 저장
+
+
+inference_gray.py — 흑백 추론
+56~83
+흑백 체크포인트, 입력 이미지 또는 폴더, 결과 저장 위치
+
+96~133
+타일 크기, 겹침, 마스크 임계값, 추가 저장 옵션
+
+199~284
+체크포인트에서 흑백 모델과 ChangeMamba 설정 불러오기
+
+488~513
+흑백 복원 영상, 건물 마스크, 미리보기 저장
+
+548~562
+건물 마스크를 이용한 원본과 흑백 복원 영상 합성
+
+
+dataset.py — 흑백 학습 데이터 처리
+12~24
+post/, pre/, label/ 폴더와 파일 형식 설정
+
+26~36
+파일명 기준 재해 전·후 영상과 JSON 라벨 매칭
+
+38~50
+JSON 폴리곤으로 건물·비닐하우스 마스크 생성
+
+61~77
+흑백 변환, 512×512 크롭, 좌우 반전
+
+79~93
+영상 정규화, 텐서 반환, 읽기 실패 시 재시도
+
+
+model.py — 흑백 생성기 구조
+5~14
+입력·출력 채널 수와 생성기 첫 합성곱 설정
+
+16~28
+다운샘플링과 잔차 블록
+
+30~42
+업샘플링과 출력 범위 설정
+
+49~64
+잔차 블록 내부 구조
