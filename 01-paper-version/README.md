@@ -6,16 +6,6 @@
 2. `color train의 경우 02-latest 의 color_train.py를 가져와 사용하면됩니다.
 3. `inference의 경우 02-latest 의 inference를 가져와 사용하면됩니다.
 
-```bash
-cd 01-paper-version
-python -m pip install -r requirements.txt
-export CMDD_DATA_ROOT="/path/to/train2"
-python train.py
-```
-
-`CMDD_DATA_ROOT`를 지정하지 않으면 현재 작업 폴더의 `data/train2/`를 사용합니다. 처음 학습할 때는 VGG19 사전학습 가중치를 내려받을 수 있습니다.
-
-## 파일 역할
 
 | 파일 | 역할 |
 | --- | --- |
@@ -29,15 +19,7 @@ python train.py
 
 ## 학습 데이터 형식
 
-```text
-train2/
-├── post/
-│   └── A_post_disaster.png   # 재해 후 입력 영상
-└── pre/
-    └── A_pre_disaster.png    # 같은 위치의 재해 전 정답 영상
-```
-
-로더는 파일명에서 확장자와 `_post_disaster`, `_pre_disaster`, `-post`, `-pre`, `_post`, `_pre`를 제거한 뒤 같은 이름끼리 짝짓습니다. 다른 데이터셋을 사용할 때는 이 규칙에 맞게 폴더와 파일명을 정리합니다.
+데이터 루트 아래에 post/와 pre/를 둡니다. post/A_post_disaster.png와 pre/A_pre_disaster.png처럼 같은 위치의 재해 전·후 영상이 같은 ID로 매칭되도록 파일명을 맞춥니다.
 
 ## 코드 설명
 
