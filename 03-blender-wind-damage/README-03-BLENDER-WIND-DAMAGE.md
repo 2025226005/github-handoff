@@ -64,14 +64,6 @@ Python 3.12, Blender와 Node.js를 준비하고 `python setup_python.py`로 환�
 
 인터넷이 연결된 실행에서 해당 범위의 자료를 요청하고 로컬에 캐시합니다. 오프라인 옵션은 본인이 온라인으로 먼저 조회해 캐시한 범위에서 사용합니다.
 
-## 별도 보관 자료
-
-전국 세분류 토지피복지도는 별도 분석용입니다. 현재 무작위 후보의 수역 검사에는 자동으로 조회하는 ESA WorldCover를 사용합니다. 차도·보도경계면, 하천·철도 자료는 별도 검토에서 사용했습니다.
-
-- **RescueNet** 원본 영상·라벨과 `data/rescuenet/`의 엑셀은 피해 분포를 다시 산정할 때 사용합니다. 현재 생성기는 저장소의 `src/region_scene/rescuenet_damage_distributions.json`을 읽습니다. [RescueNet 공식 저장소와 다운로드 안내](https://github.com/BinaLab/RescueNet-A-High-Resolution-Post-Disaster-UAV-Dataset-for-Semantic-Segmentation)
-- **엘시티 초기 예시**의 LoD1 타일, 위치 대조 JSON 및 시설 참조 GeoJSON은 별도 실험용입니다. 새로 구축한 환경에서는 전국 LoD4 목록과 실행 중 조회한 지도·시설 자료를 사용합니다.
-- **ChangeMamba 실험**에서 쓸 새 학습·검증·테스트 영상은 이 프로젝트에서 생성합니다. Blender에서 장면을 만드는 절차는 생성한 영상의 학습이나 모델 가중치 준비와 독립적으로 실행됩니다.
-
 ## 설치 확인
 
 직접 받은 원본과 생성한 DB를 검사하려면 `python src/run.py check --generation-only`를 실행합니다. 그다음 좌표 한 곳을 생성하세요. 결과는 `outputs/`의 날짜별 폴더에 재해 전·후 이미지, 마스크, JSON, Blender 모델로 저장됩니다.
