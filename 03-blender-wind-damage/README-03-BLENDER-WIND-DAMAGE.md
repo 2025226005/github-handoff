@@ -5,8 +5,8 @@
 ## 3줄 요약
 
 1. `03-blender-wind-damage/`에서 Python 3.12로 `setup_python.py`를 실행해 `.venv`와 라이브러리를 설치합니다.
-2. Blender·Node.js와 원본 `data/` 자료를 준비한 뒤, `generate_coordinate.py`로 한 좌표를 생성하거나 `generate_random_dataset.py`로 여러 위치를 생성합니다.
-3. `outputs/` 아래 날짜별 결과 폴더에서 `report.html`을 열어 재해 전·후 영상과 피해 마스크를 확인합니다.
+2. Blender/Node.js와 원본 `data/` 자료를 준비한 뒤, `generate_coordinate.py`로 한 좌표를 생성하거나 `generate_random_dataset.py`로 여러 위치를 생성합니다.
+3. `outputs/` 아래 날짜별 결과 폴더에서 재해 전·후 영상과 피해 마스크를 확인합니다.
 
 ## 실행 방법
 
