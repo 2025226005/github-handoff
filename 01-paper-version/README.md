@@ -2,9 +2,9 @@
 
 ## 3줄 요약
 
-1. `01-paper-version/`에서 `python -m pip install -r requirements.txt`로 필요한 패키지를 설치합니다.
-2. `CMDD_DATA_ROOT`에 `post/`와 `pre/`가 있는 학습 데이터 경로를 지정하고 `python train.py`를 실행합니다. 경로 설정은 `train.py`의 **147줄**입니다.
-3. `results_gray/`에서 에포크별 복원 이미지를 확인하고, `checkpoints_gray/best_G_L1.pth`에서 최적 가중치를 확인합니다.
+1. `train.py의 147번째 줄에서 학습 데이터 경로를 지정한 뒤, 터미널에서 python train.py를 실행합니다. 현재 코드는 xBD 데이터 형식에 맞춰져 있습니다..
+2. `color train의 경우 02-latest 의 color_train.py를 가져와 사용하면됩니다.
+3. `inference의 경우 02-latest 의 inference를 가져와 사용하면됩니다.
 
 ```bash
 cd 01-paper-version
